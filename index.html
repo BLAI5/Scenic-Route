@@ -99,13 +99,14 @@ body.tv #say{font-size:clamp(18px,2.1vw,44px);max-width:52vw;padding:.4em 1em}bo
     <p id="nnote" role="status"></p>
   </section>
   <div class="go"><button id="bres" hidden>Continue saved trip</button></div>
-  <div id="vrnote">Looking for a headset…</div>
+  <div id="vrnote">Building the island…</div>
 </div></div>
 <script>
-{
+/* The menu is drawn first, then the island is built. Any failure is written on the page. */
+const startGame=()=>{
 'use strict';
 const $=i=>document.getElementById(i),cv=$('c'),LITE=window.SCENIC_LITE??/OculusBrowser|Quest|Pico|Android/i.test(navigator.userAgent);
-const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',xrCompatible:true});
+const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
 if(!gl){$('vrnote').textContent='This browser has no WebGL 2, so the game cannot start. Try a current Chrome or Edge.';$('bplay').disabled=true;throw Error('no webgl2')}
 /* ================= maths ================= */
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -670,5 +671,6 @@ const vrFrame=(now,f)=>{const s=f.session;s.requestAnimationFrame(vrFrame);const
  if(card&&card.hov!=hov){card.hov=hov;cardDirty=true}if(sh!=swHov){swHov=sh;swDirty=true}if(ph!=panHov){panHov=ph;panDirty=true}beat=performance.now();update(dt);const L=s.renderState.baseLayer,o=RT[view].pose;shadow([o.x,o.y,o.z]);gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);if(!home)return;
  for(const v of pose.views){const p=L.getViewport(v);gl.viewport(p.x,p.y,p.width,p.height);const cam=M(RT[view].m,home,[...v.transform.matrix]);draw(rinv(cam),[...v.projectionMatrix],cam.slice(12,15))}};
 if(window.TESTHOOK)window.TESTHOOK({frame,update,WORLD,SEG,get G(){return G},get card(){return card},get RT(){return RT},look,set outside(v){outside=v},set phase(v){phase=v},set prog(v){prog01=v},get WAIT(){return WAIT},get TV(){return TV},tvSee,total,LV,get view(){return view},NET,get LB(){return LB},get BR(){return BR},SEAT,PANR,press,bob,swing,WH,WP,WR,HEADP,SWP,get radio(){return radio},get spi(){return spi}});else requestAnimationFrame(flat);
-}
+};
+{const go=()=>{try{startGame()}catch(e){const n=document.getElementById('vrnote');if(!/WebGL/.test(n.textContent))n.textContent='The game could not start here: '+e.message;const g=document.getElementById('games');if(g)g.textContent='';if(window.TESTHOOK)throw e}};window.TESTHOOK?go():setTimeout(go,60)}
 </script></body></html>
